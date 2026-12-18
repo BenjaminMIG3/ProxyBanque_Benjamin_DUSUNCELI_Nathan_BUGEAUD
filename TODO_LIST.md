@@ -1,3 +1,5 @@
+<!-- Modification : Benjamin — 2026-12-18 10:45 — création de la TODO list -->
+<!-- Modification : Nathan — 2026-12-18 11:42 — étapes 0, 1 et 2 de Nathan cochées, tâches REST abandonnées -->
 # TODO List — ProxiBanqueSI (Backend uniquement)
 
 Répartition des tâches entre **Benjamin** et **Nathan** pour le backend **ProxiBanqueSI** en **Java 21 / Spring Boot / JPA-Hibernate**, selon l'architecture décrite dans [`docs/uml/README.md`](docs/uml/README.md).
@@ -40,8 +42,8 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 - [x] Configurer `application.yml` (datasource, JPA/Hibernate, profils `dev`/`test`) et `BeanConfiguration` pour injecter les services sans annoter le domaine avec Spring.
 
 ### Nathan
-- [ ] Mettre en place `GlobalExceptionHandler` (`@RestControllerAdvice`) vers les codes HTTP `400`, `404`, `409`, `422`.
-- [ ] Configurer Springdoc OpenAPI / Swagger UI.
+- [ ] ~~Mettre en place `GlobalExceptionHandler` (`@RestControllerAdvice`) vers les codes HTTP `400`, `404`, `409`, `422`.~~ — abandonné : pas de REST
+- [ ] ~~Configurer Springdoc OpenAPI / Swagger UI.~~ — abandonné : pas de REST
 
 ### Données de démo (après les entités JPA)
 - [ ] **Benjamin** : `AgenceDataSeeder` (profil `dev`) pour l'agence unique, le gérant, les conseillers et les clients.
@@ -61,13 +63,13 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 - [ ] Écrire les tests unitaires `AgenceTest`, `ConseillerTest`, `ClientTest`, `RapportAuditTest`.
 
 ### Nathan
-- [ ] Implémenter la classe abstraite `Compte` (`numeroCompte`, `solde`, `dateOuverture`, `crediter()`, `debiter()`, `desactiverCartes()`).
-- [ ] Implémenter `CompteCourant` (découvert par défaut **1 000 €**, `debiter()`, `modifierDecouvert()`).
-- [ ] Implémenter `CompteEpargne` (taux par défaut **3 %**, `debiter()` sans découvert).
-- [ ] Implémenter `TypeCarte` (`VISA_ELECTRON`, `VISA_PREMIER`), `StatutCarte` (`ACTIVE`, `DESACTIVEE`) et `CarteBancaire` rattachée à un `Compte` (`numeroCarte`, `typeCarte`, `statut`, `desactiver()`).
-- [ ] Implémenter `TypeCredit` (`CONSOMMATION` **19 %**, `IMMOBILIER` **4 %**) et `SimulationCredit` (mensualité et coût total).
-- [ ] Créer les exceptions `SoldeInsuffisantException`, `CompteNonTrouveException`, `MontantInvalideException`, `CarteNonTrouveException`.
-- [ ] Écrire les tests unitaires `CompteCourantTest`, `CompteEpargneTest`, `CarteBancaireTest`, `SimulationCreditTest`.
+- [x] Implémenter la classe abstraite `Compte` (`numeroCompte`, `solde`, `dateOuverture`, `crediter()`, `debiter()`, `desactiverCartes()`). — `desactiverCartes()` remplacé par `cloturer()` (clôture logique, statut `ACTIF` / `CLOTURE`).
+- [x] Implémenter `CompteCourant` (découvert par défaut **1 000 €**, `debiter()`, `modifierDecouvert()`).
+- [x] Implémenter `CompteEpargne` (taux par défaut **3 %**, `debiter()` sans découvert).
+- [x] Implémenter `TypeCarte` (`VISA_ELECTRON`, `VISA_PREMIER`), `StatutCarte` (`ACTIVE`, `DESACTIVEE`) et `CarteBancaire` rattachée à un `Compte` (`numeroCarte`, `typeCarte`, `statut`, `desactiver()`).
+- [x] Implémenter `TypeCredit` (`CONSOMMATION` **19 %**, `IMMOBILIER` **4 %**) et `SimulationCredit` (mensualité et coût total).
+- [x] Créer les exceptions `SoldeInsuffisantException`, `CompteNonTrouveException`, `MontantInvalideException`, `CarteNonTrouveException`. Ajout de `CompteDejaExistantException`, `CompteClotureException`, `CompteNonSoldeException`.
+- [x] Écrire les tests unitaires `CompteCourantTest`, `CompteEpargneTest`, `CarteBancaireTest`, `SimulationCreditTest`.
 
 ---
 
@@ -84,12 +86,12 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 - [ ] Écrire les tests unitaires de `ClientService` et `AuditService` (mocks des ports, y compris ceux de Nathan).
 
 ### Nathan
-- [ ] Définir `GererCompteUseCase` (`AssocierCarteCommand`), `EffectuerVirementUseCase` (`VirementCommand`) et `SimulerCreditUseCase` (`SimulationCreditCommand`).
-- [ ] Définir et publier `CompteRepositoryPort` (`save`, `findByNumero`, `findByClientId`, `deleteAllByClientId`) et `CarteRepositoryPort` (`save`, `saveAll`, `findByNumeroCompte`, `findByClientId`).
-- [ ] Implémenter `CompteService` : ouverture compte courant / épargne (client vérifié via `ClientRepositoryPort`), liste des comptes, modification du découvert, association d'une carte à un compte.
-- [ ] Implémenter `VirementService` : charger les comptes, débiter / créditer, persister, rollback si `SoldeInsuffisantException`.
-- [ ] Implémenter `CreditService` : valider les paramètres et calculer la simulation (19 % / 4 %).
-- [ ] Écrire les tests unitaires de `CompteService`, `VirementService` et `CreditService`.
+- [x] Définir `GererCompteUseCase` (`AssocierCarteCommand`), `EffectuerVirementUseCase` (`VirementCommand`) et `SimulerCreditUseCase` (`SimulationCreditCommand`).
+- [x] Définir et publier `CompteRepositoryPort` (`save`, `findByNumero`, `findByClientId`, `deleteAllByClientId`) et `CarteRepositoryPort` (`save`, `saveAll`, `findByNumeroCompte`, `findByClientId`). — `deleteAllByClientId` retiré : pas de suppression physique, on fait `compte.cloturer()` puis `save`.
+- [ ] Implémenter `CompteService` : ouverture compte courant / épargne (client vérifié via `ClientRepositoryPort`), liste des comptes, modification du découvert, association d'une carte à un compte. — **fait sauf** la vérification du client, en attente du `ClientRepositoryPort` de Benjamin.
+- [x] Implémenter `VirementService` : charger les comptes, débiter / créditer, persister, rollback si `SoldeInsuffisantException`.
+- [x] Implémenter `CreditService` : valider les paramètres et calculer la simulation (19 % / 4 %).
+- [x] Écrire les tests unitaires de `CompteService`, `VirementService` et `CreditService`.
 
 ---
 
@@ -118,15 +120,15 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 - [ ] Tests `MockMvc` de `ClientController` et `AuditController`.
 
 ### Nathan
-- [ ] DTOs / mappers REST comptes, cartes, virements et crédits (`@Valid`).
-- [ ] `CompteController` :
+- [ ] ~~DTOs / mappers REST comptes, cartes, virements et crédits (`@Valid`).~~ — abandonné : pas de REST
+- [ ] ~~`CompteController` :~~ — abandonné : pas de REST
   - `POST /api/clients/{clientId}/comptes/courant`
   - `POST /api/clients/{clientId}/comptes/epargne`
   - `GET /api/clients/{clientId}/comptes`
   - `PATCH /api/comptes/{numero}/decouvert`
   - `POST /api/comptes/{numero}/cartes`
-- [ ] `VirementController` : `POST /api/virements`.
-- [ ] `CreditController` : `POST /api/credits/simulation`.
+- [ ] ~~`VirementController` : `POST /api/virements`.~~ — abandonné : pas de REST
+- [ ] ~~`CreditController` : `POST /api/credits/simulation`.~~ — abandonné : pas de REST
 - [ ] Tests `MockMvc` de `CompteController`, `VirementController` et `CreditController`.
 
 ---
