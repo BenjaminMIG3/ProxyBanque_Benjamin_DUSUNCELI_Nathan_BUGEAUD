@@ -2,6 +2,7 @@
 <!-- Modification : Nathan — 2026-12-18 11:42 — étapes 0, 1 et 2 de Nathan cochées, tâches REST abandonnées -->
 <!-- Modification : Benjamin — 2026-12-18 11:42 — validation Phase 1 et Phase 2 Benjamin -->
 <!-- Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST) -->
+<!-- Modification : Nathan — 2026-12-18 11:50 — CompteService coché : vérification du client branchée -->
 <!-- Modification : Benjamin — 2026-12-18 11:53 — précision ouverture compte courant par défaut à la création client -->
 # TODO List — ProxiBanqueSI (Backend uniquement)
 
@@ -88,7 +89,7 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 ### Nathan
 - [x] Définir `GererCompteUseCase` (`AssocierCarteCommand`), `EffectuerVirementUseCase` (`VirementCommand`) et `SimulerCreditUseCase` (`SimulationCreditCommand`).
 - [x] Définir et publier `CompteRepositoryPort` (`save`, `findByNumero`, `findByClientId`, `deleteAllByClientId`) et `CarteRepositoryPort` (`save`, `saveAll`, `findByNumeroCompte`, `findByClientId`). — `deleteAllByClientId` retiré : pas de suppression physique, on fait `compte.cloturer()` puis `save`.
-- [ ] Implémenter `CompteService` : ouverture compte courant / épargne (client vérifié via `ClientRepositoryPort`), liste des comptes, modification du découvert, association d'une carte à un compte. — **fait sauf** la vérification du client, en attente du `ClientRepositoryPort` de Benjamin.
+- [x] Implémenter `CompteService` : ouverture compte courant / épargne (client vérifié via `ClientRepositoryPort`), liste des comptes, modification du découvert, association d'une carte à un compte.
 - [x] Implémenter `VirementService` : charger les comptes, débiter / créditer, persister, rollback si `SoldeInsuffisantException`.
 - [x] Implémenter `CreditService` : valider les paramètres et calculer la simulation (19 % / 4 %).
 - [x] Écrire les tests unitaires de `CompteService`, `VirementService` et `CreditService`.

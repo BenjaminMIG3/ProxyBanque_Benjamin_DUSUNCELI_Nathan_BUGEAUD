@@ -1,13 +1,18 @@
 // Modification : Nathan — 2026-12-18 11:25 — création des tests du service comptes / cartes
 // Modification : Nathan — 2026-12-18 11:30 — ajout du test compte clôturé à l'ouverture
 // Modification : Nathan — 2026-12-18 11:35 — tests adaptés au statut ACTIF
+// Modification : Nathan — 2026-12-18 11:50 — tests de la vérification du client (inconnu, clôturé)
 package com.proxibanque.si.application.compte;
 
 import com.proxibanque.si.application.FakeTransactionRunner;
 import com.proxibanque.si.application.port.in.AssocierCarteCommand;
+import com.proxibanque.si.application.port.out.ClientRepositoryPort;
 import com.proxibanque.si.application.port.out.CompteRepositoryPort;
 import com.proxibanque.si.domain.carte.CarteBancaire;
 import com.proxibanque.si.domain.carte.TypeCarte;
+import com.proxibanque.si.domain.client.Client;
+import com.proxibanque.si.domain.client.ClientClotureException;
+import com.proxibanque.si.domain.client.ClientNonTrouveException;
 import com.proxibanque.si.domain.compte.Compte;
 import com.proxibanque.si.domain.compte.CompteCourant;
 import com.proxibanque.si.domain.compte.CompteDejaExistantException;
@@ -31,13 +36,20 @@ import static org.mockito.Mockito.when;
 class CompteServiceTest {
 
     private CompteRepositoryPort compteRepository;
+    private ClientRepositoryPort clientRepository;
     private CompteService service;
-    private final UUID clientId = UUID.randomUUID();
+    private Client client;
+    private UUID clientId;
 
     @BeforeEach
     void setUp() {
         compteRepository = mock(CompteRepositoryPort.class);
-        service = new CompteService(compteRepository, new FakeTransactionRunner());
+        clientRepository = mock(ClientRepositoryPort.class);
+        service = new CompteService(compteRepository, clientRepository, new FakeTransactionRunner());
+
+        client = Client.creer("Dupont", "Jean", "1 rue de Paris", "75001", "Paris", "0102030405");
+        clientId = client.getId();
+        when(clientRepository.findById(clientId)).thenReturn(Optional.of(client));
 
         // save renvoie le compte qu'on lui donne
         when(compteRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
@@ -54,6 +66,23 @@ class CompteServiceTest {
         assertThat(compte.getNumeroCompte()).hasSize(11);
         assertThat(compte.getAutorisationDecouvert()).isEqualByComparingTo("1000");
         assertThat(compte.getClientId()).isEqualTo(clientId);
+    }
+
+    @Test
+    void impossibleDOuvrirUnComptePourUnClientInconnu() {
+        UUID inconnu = UUID.randomUUID();
+        when(clientRepository.findById(inconnu)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.ouvrirCompteCourant(inconnu))
+                .isInstanceOf(ClientNonTrouveException.class);
+    }
+
+    @Test
+    void impossibleDOuvrirUnComptePourUnClientCloture() {
+        client.cloturer();
+
+        assertThatThrownBy(() -> service.ouvrirCompteEpargne(clientId))
+                .isInstanceOf(ClientClotureException.class);
     }
 
     @Test

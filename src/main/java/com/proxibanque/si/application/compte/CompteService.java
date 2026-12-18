@@ -1,13 +1,18 @@
 // Modification : Nathan — 2026-12-18 11:24 — création du service comptes / cartes (ouverture sans vérif client pour l'instant)
 // Modification : Nathan — 2026-12-18 11:30 — comptes clôturés ignorés à l'ouverture, commentaires allégés
 // Modification : Nathan — 2026-12-18 11:35 — estOuvert renommé estActif
+// Modification : Nathan — 2026-12-18 11:50 — vérification du client (existe et actif) via ClientRepositoryPort avant l'ouverture d'un compte
 package com.proxibanque.si.application.compte;
 
 import com.proxibanque.si.application.port.in.AssocierCarteCommand;
 import com.proxibanque.si.application.port.in.GererCompteUseCase;
+import com.proxibanque.si.application.port.out.ClientRepositoryPort;
 import com.proxibanque.si.application.port.out.CompteRepositoryPort;
 import com.proxibanque.si.application.port.out.TransactionRunner;
 import com.proxibanque.si.domain.carte.CarteBancaire;
+import com.proxibanque.si.domain.client.Client;
+import com.proxibanque.si.domain.client.ClientClotureException;
+import com.proxibanque.si.domain.client.ClientNonTrouveException;
 import com.proxibanque.si.domain.compte.Compte;
 import com.proxibanque.si.domain.compte.CompteCourant;
 import com.proxibanque.si.domain.compte.CompteDejaExistantException;
@@ -22,19 +27,21 @@ import java.util.UUID;
 public class CompteService implements GererCompteUseCase {
 
     private final CompteRepositoryPort compteRepository;
+    private final ClientRepositoryPort clientRepository;
     private final TransactionRunner tx;
     private final Random random = new Random();
-    // TODO : ajouter ClientRepositoryPort quand Benjamin l'aura poussé
 
-    public CompteService(CompteRepositoryPort compteRepository, TransactionRunner tx) {
+    public CompteService(CompteRepositoryPort compteRepository, ClientRepositoryPort clientRepository,
+                         TransactionRunner tx) {
         this.compteRepository = compteRepository;
+        this.clientRepository = clientRepository;
         this.tx = tx;
     }
 
     @Override
     public CompteCourant ouvrirCompteCourant(UUID clientId) {
         return tx.execute(() -> {
-            // TODO : vérifier que le client existe avec ClientRepositoryPort (partie de Benjamin)
+            verifierClientActif(clientId);
 
             // un seul compte courant ouvert par client (les clôturés ne comptent pas)
             for (Compte compte : compteRepository.findByClientId(clientId)) {
@@ -51,7 +58,7 @@ public class CompteService implements GererCompteUseCase {
     @Override
     public CompteEpargne ouvrirCompteEpargne(UUID clientId) {
         return tx.execute(() -> {
-            // TODO : vérifier que le client existe avec ClientRepositoryPort (partie de Benjamin)
+            verifierClientActif(clientId);
 
             // un seul compte épargne ouvert par client
             for (Compte compte : compteRepository.findByClientId(clientId)) {
@@ -96,6 +103,15 @@ public class CompteService implements GererCompteUseCase {
             compteRepository.save(compte);
             return carte;
         });
+    }
+
+    // on n'ouvre pas de compte pour un client inconnu ou clôturé
+    private void verifierClientActif(UUID clientId) {
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new ClientNonTrouveException(clientId));
+        if (!client.estActif()) {
+            throw new ClientClotureException(clientId);
+        }
     }
 
     private Compte trouverCompte(String numeroCompte) {
