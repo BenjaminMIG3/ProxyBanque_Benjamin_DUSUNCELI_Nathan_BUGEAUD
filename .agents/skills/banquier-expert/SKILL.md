@@ -6,7 +6,8 @@ description: >-
   conception, implémentation ou revue de comptes, clients, cartes, virements, crédits et audits
   dans ProxiBanqueSI.
 ---
-<!-- Dernière modification : Benjamin — 2026-12-18 11:32 -->
+<!-- Modification : Benjamin — 2026-12-18 11:32 — création du skill -->
+<!-- Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST) -->
 
 # Expert Métier Bancaire — Conformité Française (ProxiBanqueSI)
 
@@ -14,7 +15,7 @@ description: >-
 
 1. **Interdiction absolue de suppression physique (`DELETE` destructif)** :
    - En droit bancaire français (Code monétaire et financier, LCB-FT, obligation de conservation comptable 5 à 10 ans), un client, un compte bancaire, une carte ou un mouvement ne doit **jamais** être supprimé physiquement de la base de données.
-   - Toute demande de suppression (ex. `DELETE /api/clients/{id}`) doit effectuer une **clôture / désactivation logique** :
+   - Toute demande de suppression (ex. `supprimerClient`) doit effectuer une **clôture / désactivation logique** :
      - Passage à un statut dédié (`CLOTURE`, `DESACTIVEE`, `ARCHIVE`).
      - Enregistrement de la date/heure de clôture (`LocalDateTime` / `Instant`).
      - Désactivation en cascade des moyens de paiement associés (cartes bancaires).

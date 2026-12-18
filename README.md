@@ -1,3 +1,5 @@
+<!-- Modification : Benjamin — 2026-12-18 10:45 — création du README -->
+<!-- Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST) -->
 # ProxiBanqueSI
 
 Backend de **ProxiBanqueSI**, système d'information de l'agence ProxiBanque.
@@ -27,8 +29,7 @@ Le périmètre retenu est **une seule agence**.
 - Spring Boot 4.2.1
 - JPA / Hibernate
 - Architecture hexagonale (`domain`, `application`, `infrastructure`)
-- API REST + OpenAPI / Swagger UI
-- Tests JUnit 5 / Mockito / MockMvc
+- Tests JUnit 5 / Mockito
 
 ## Documentation
 
@@ -58,21 +59,16 @@ Tests :
 ./mvnw test
 ```
 
-Console H2 (profil `dev`) : `http://localhost:8080/h2-console`
+## Cas d'usage
 
-## Endpoints prévus
+Pas d'API REST : les cas d'usage sont appelés directement en Java via leurs ports d'entrée.
 
-| Méthode | Chemin | Responsable | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/clients` | Benjamin | Créer un client |
-| `GET` | `/api/clients/{id}` | Benjamin | Consulter un client |
-| `PUT` | `/api/clients/{id}` | Benjamin | Modifier un client |
-| `DELETE` | `/api/clients/{id}` | Benjamin | Supprimer un client, ses comptes et désactiver ses cartes |
-| `GET` | `/api/audit` | Benjamin | Auditer les comptes de l'agence unique |
-| `POST` | `/api/clients/{clientId}/comptes/courant` | Nathan | Ouvrir un compte courant |
-| `POST` | `/api/clients/{clientId}/comptes/epargne` | Nathan | Ouvrir un compte épargne |
-| `GET` | `/api/clients/{clientId}/comptes` | Nathan | Lister les comptes d'un client |
-| `PATCH` | `/api/comptes/{numero}/decouvert` | Nathan | Modifier l'autorisation de découvert |
-| `POST` | `/api/comptes/{numero}/cartes` | Nathan | Associer une carte à un compte |
-| `POST` | `/api/virements` | Nathan | Effectuer un virement |
-| `POST` | `/api/credits/simulation` | Nathan | Simuler un crédit |
+| Cas d'usage | Port d'entrée | Responsable |
+| :--- | :--- | :--- |
+| Créer, consulter, modifier un client | `GererClientUseCase` | Benjamin |
+| Supprimer un client (clôture logique de ses comptes et désactivation de ses cartes) | `GererClientUseCase` | Benjamin |
+| Auditer les comptes de l'agence unique | `AuditerAgenceUseCase` | Benjamin |
+| Ouvrir un compte courant / épargne, lister les comptes | `GererCompteUseCase` | Nathan |
+| Modifier l'autorisation de découvert, associer une carte | `GererCompteUseCase` | Nathan |
+| Effectuer un virement | `EffectuerVirementUseCase` | Nathan |
+| Simuler un crédit | `SimulerCreditUseCase` | Nathan |

@@ -1,11 +1,12 @@
 <!-- Modification : Benjamin — 2026-12-18 10:45 — création de la TODO list -->
 <!-- Modification : Nathan — 2026-12-18 11:42 — étapes 0, 1 et 2 de Nathan cochées, tâches REST abandonnées -->
 <!-- Modification : Benjamin — 2026-12-18 11:42 — validation Phase 1 et Phase 2 Benjamin -->
+<!-- Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST) -->
 # TODO List — ProxiBanqueSI (Backend uniquement)
 
 Répartition des tâches entre **Benjamin** et **Nathan** pour le backend **ProxiBanqueSI** en **Java 21 / Spring Boot / JPA-Hibernate**, selon l'architecture décrite dans [`docs/uml/README.md`](docs/uml/README.md).
 
-> **Périmètre** : Backend d'**une agence unique** (API REST, logique métier, persistance JPA, tests).
+> **Périmètre** : Backend d'**une agence unique** (logique métier, persistance JPA, tests — pas d'API REST).
 > **Hors périmètre** : Frontend, réseau multi-agences, gestion de patrimoine et placements boursiers.
 
 Les deux développeurs avancent sur des **features distinctes**. Un port publié par l'un est consommé par l'autre uniquement via son contrat, sans modifier le code de l'autre feature.
@@ -16,12 +17,11 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 
 | Domaine de responsabilité | Benjamin — Agence, Clients, Audit | Nathan — Comptes, Cartes, Virements, Crédits |
 | :--- | :--- | :--- |
-| **Socle & Config** | Init Spring Boot, packages hexagonaux, `application.yml`, `BeanConfiguration` | `GlobalExceptionHandler`, OpenAPI / Swagger |
+| **Socle & Config** | Init Spring Boot, packages hexagonaux, `application.yml`, `BeanConfiguration` | — |
 | **Domaine** | `Agence`, `Gerant`, `Conseiller`, `Client`, `RapportAudit`, `AnomalieAudit` | `Compte`, `CompteCourant`, `CompteEpargne`, `CarteBancaire`, `TypeCarte`, `StatutCarte`, `SimulationCredit`, `TypeCredit` |
 | **Application** | `GererClientUseCase`, `AuditerAgenceUseCase`, `ClientService`, `AuditService` | `GererCompteUseCase`, `EffectuerVirementUseCase`, `SimulerCreditUseCase`, `CompteService`, `VirementService`, `CreditService` |
 | **Ports publiés** | `AgenceRepositoryPort`, `ClientRepositoryPort` | `CompteRepositoryPort`, `CarteRepositoryPort` |
 | **Persistance** | `Agence`, `Gerant`, `Conseiller`, `Client` | `Compte`, `CompteCourant`, `CompteEpargne`, `CarteBancaire` |
-| **API REST** | `ClientController`, `AuditController` | `CompteController`, `VirementController`, `CreditController` |
 | **Données de démo** | Seed de l'agence, du gérant, des conseillers et des clients | Seed des comptes et des cartes, après les clients |
 | **Tests** | Unitaires et intégration de ses modules | Unitaires et intégration de ses modules |
 
@@ -38,13 +38,11 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 ## Phase 0 — Initialisation & Socle technique
 
 ### Benjamin
-- [x] Initialiser le projet Spring Boot (Java 21, Maven) avec `spring-boot-starter-webmvc`, `spring-boot-starter-data-jpa`, `spring-boot-starter-validation`, H2/PostgreSQL, JUnit 5 / Mockito.
+- [x] Initialiser le projet Spring Boot (Java 21, Maven) avec `spring-boot-starter-data-jpa`, `spring-boot-starter-validation`, H2/PostgreSQL, JUnit 5 / Mockito.
 - [x] Créer l'arborescence hexagonale (`domain`, `application`, `infrastructure`) et les sous-packages de feature (`agence`, `client`, `audit` / `compte`, `carte`, `virement`, `credit`).
 - [x] Configurer `application.yml` (datasource, JPA/Hibernate, profils `dev`/`test`) et `BeanConfiguration` pour injecter les services sans annoter le domaine avec Spring.
 
 ### Nathan
-- [ ] ~~Mettre en place `GlobalExceptionHandler` (`@RestControllerAdvice`) vers les codes HTTP `400`, `404`, `409`, `422`.~~ — abandonné : pas de REST
-- [ ] ~~Configurer Springdoc OpenAPI / Swagger UI.~~ — abandonné : pas de REST
 
 ### Données de démo (après les entités JPA)
 - [ ] **Benjamin** : `AgenceDataSeeder` (profil `dev`) pour l'agence unique, le gérant, les conseillers et les clients.
@@ -112,31 +110,9 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 
 ---
 
-## Phase 4 — API REST
-
-### Benjamin
-- [ ] DTOs / mappers REST clients et audit (`@Valid`).
-- [ ] `ClientController` : `POST /api/clients`, `GET /api/clients/{id}`, `PUT /api/clients/{id}`, `DELETE /api/clients/{id}`.
-- [ ] `AuditController` : `GET /api/audit`.
-- [ ] Tests `MockMvc` de `ClientController` et `AuditController`.
-
-### Nathan
-- [ ] ~~DTOs / mappers REST comptes, cartes, virements et crédits (`@Valid`).~~ — abandonné : pas de REST
-- [ ] ~~`CompteController` :~~ — abandonné : pas de REST
-  - `POST /api/clients/{clientId}/comptes/courant`
-  - `POST /api/clients/{clientId}/comptes/epargne`
-  - `GET /api/clients/{clientId}/comptes`
-  - `PATCH /api/comptes/{numero}/decouvert`
-  - `POST /api/comptes/{numero}/cartes`
-- [ ] ~~`VirementController` : `POST /api/virements`.~~ — abandonné : pas de REST
-- [ ] ~~`CreditController` : `POST /api/credits/simulation`.~~ — abandonné : pas de REST
-- [ ] Tests `MockMvc` de `CompteController`, `VirementController` et `CreditController`.
-
----
-
-## Phase 5 — Finalisation & Recette (binôme)
+## Phase 4 — Finalisation & Recette (binôme)
 
 - [ ] Vérifier l'architecture hexagonale (aucun import Spring/JPA dans `domain`).
 - [ ] Lancer toute la suite de tests et contrôler la couverture.
-- [ ] Recetter dans Swagger : création client, ouverture de compte, association de carte, virement, suppression client, simulation crédit, `GET /api/audit`.
-- [ ] Vérifier que [`README.md`](README.md) décrit toujours les commandes de lancement et les endpoints réellement disponibles.
+- [ ] Recetter par des tests d'intégration : création client, ouverture de compte, association de carte, virement, suppression client, simulation crédit, audit.
+- [ ] Vérifier que [`README.md`](README.md) décrit toujours les commandes de lancement et les cas d'usage réellement disponibles.

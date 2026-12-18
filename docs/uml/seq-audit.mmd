@@ -1,14 +1,14 @@
+%% Modification : Benjamin — 2026-12-18 10:45 — création du diagramme
+%% Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST)
 sequenceDiagram
     actor Gerant
-    participant Adapter as AuditController
     participant InPort as AuditerAgenceUseCase
     participant Service as AuditService
     participant AgencePort as AgenceRepositoryPort
     participant ClientPort as ClientRepositoryPort
     participant ComptePort as CompteRepositoryPort
 
-    Gerant->>Adapter: GET /api/audit
-    Adapter->>InPort: auditerAgence()
+    Gerant->>InPort: auditerAgence()
     InPort->>Service: auditerAgence()
     Service->>AgencePort: findAgence()
     AgencePort-->>Service: agence unique
