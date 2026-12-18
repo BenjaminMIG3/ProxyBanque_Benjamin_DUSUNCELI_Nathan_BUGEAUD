@@ -1,5 +1,6 @@
 <!-- Modification : Benjamin — 2026-12-18 10:45 — création de la TODO list -->
 <!-- Modification : Nathan — 2026-12-18 11:42 — étapes 0, 1 et 2 de Nathan cochées, tâches REST abandonnées -->
+<!-- Modification : Benjamin — 2026-12-18 11:42 — validation Phase 1 et Phase 2 Benjamin -->
 # TODO List — ProxiBanqueSI (Backend uniquement)
 
 Répartition des tâches entre **Benjamin** et **Nathan** pour le backend **ProxiBanqueSI** en **Java 21 / Spring Boot / JPA-Hibernate**, selon l'architecture décrite dans [`docs/uml/README.md`](docs/uml/README.md).
@@ -54,13 +55,13 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 ## Phase 1 — Couche Domaine (Java pur)
 
 ### Benjamin
-- [ ] Implémenter `Agence` (id 5 caractères alphanumériques, `dateCreation`, un `Gerant`, `ajouterConseiller`).
-- [ ] Implémenter `Gerant` (`id`, `nom`, `prenom`).
-- [ ] Implémenter `Conseiller` (`id`, `nom`, `prenom`, `peutAjouterClient()`, `assignerClient()` avec **max 10 clients**).
-- [ ] Implémenter `Client` (`id`, `nom`, `prenom`, `adresse`, `codePostal`, `ville`, `telephone`, `ajouterCompte()`).
-- [ ] Implémenter `RapportAudit` et `AnomalieAudit`.
-- [ ] Créer les exceptions `NombreMaxClientsAtteintException`, `ClientNonTrouveException`, `AgenceNonTrouveeException`.
-- [ ] Écrire les tests unitaires `AgenceTest`, `ConseillerTest`, `ClientTest`, `RapportAuditTest`.
+- [x] Implémenter `Agence` (id 5 caractères alphanumériques, `dateCreation`, un `Gerant`, `ajouterConseiller`).
+- [x] Implémenter `Gerant` (`id`, `nom`, `prenom`).
+- [x] Implémenter `Conseiller` (`id`, `nom`, `prenom`, `peutAjouterClient()`, `assignerClient()` avec **max 10 clients**).
+- [x] Implémenter `Client` (`id`, `nom`, `prenom`, `adresse`, `codePostal`, `ville`, `telephone`, `ajouterCompte()`).
+- [x] Implémenter `RapportAudit` et `AnomalieAudit`.
+- [x] Créer les exceptions `NombreMaxClientsAtteintException`, `ClientNonTrouveException`, `AgenceNonTrouveeException`.
+- [x] Écrire les tests unitaires `AgenceTest`, `ConseillerTest`, `ClientTest`, `RapportAuditTest`.
 
 ### Nathan
 - [x] Implémenter la classe abstraite `Compte` (`numeroCompte`, `solde`, `dateOuverture`, `crediter()`, `debiter()`, `desactiverCartes()`). — `desactiverCartes()` remplacé par `cloturer()` (clôture logique, statut `ACTIF` / `CLOTURE`).
@@ -76,14 +77,14 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 ## Phase 2 — Couche Application (Ports & Services)
 
 ### Benjamin
-- [ ] Définir `GererClientUseCase` (`CreerClientCommand`, `ModifierClientCommand`) et `AuditerAgenceUseCase`.
-- [ ] Définir et publier `AgenceRepositoryPort` (`findAgence()`, `save`) et `ClientRepositoryPort` (`save`, `findById`, `findAll`, `deleteById`).
-- [ ] Implémenter `ClientService` :
+- [x] Définir `GererClientUseCase` (`CreerClientCommand`, `ModifierClientCommand`) et `AuditerAgenceUseCase`.
+- [x] Définir et publier `AgenceRepositoryPort` (`findAgence()`, `save`) et `ClientRepositoryPort` (`save`, `findById`, `findAll` — clôture logique sans `deleteById`).
+- [x] Implémenter `ClientService` :
   - Création d'un client avec contrôle de capacité du conseiller (max 10) via `AgenceRepositoryPort`.
   - Consultation et modification.
-  - Suppression : lister les comptes (`CompteRepositoryPort.findByClientId`), désactiver les cartes du compte (`CarteRepositoryPort`), supprimer les comptes puis le client.
-- [ ] Implémenter `AuditService` : charger l'agence unique, parcourir ses clients et leurs comptes, signaler un découvert au-delà de **5 000 €** ou **50 000 €**.
-- [ ] Écrire les tests unitaires de `ClientService` et `AuditService` (mocks des ports, y compris ceux de Nathan).
+  - Suppression (clôture logique) : lister les comptes (`CompteRepositoryPort.findByClientId`), désactiver les cartes (`CarteRepositoryPort`), clôturer les comptes puis le client.
+- [x] Implémenter `AuditService` : charger l'agence unique, parcourir ses clients et leurs comptes, signaler un découvert au-delà de **5 000 €** ou **50 000 €**.
+- [x] Écrire les tests unitaires de `ClientService` et `AuditService` (mocks des ports, y compris ceux de Nathan).
 
 ### Nathan
 - [x] Définir `GererCompteUseCase` (`AssocierCarteCommand`), `EffectuerVirementUseCase` (`VirementCommand`) et `SimulerCreditUseCase` (`SimulationCreditCommand`).
