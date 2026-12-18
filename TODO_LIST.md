@@ -7,6 +7,7 @@
 <!-- Modification : Nathan — 2026-12-18 12:00 — étape 3 de Nathan cochée (persistance JPA comptes et cartes) -->
 <!-- Modification : Benjamin — 2026-12-18 12:04 — validation Phase 3 Persistance JPA Benjamin -->
 <!-- Modification : Benjamin — 2026-12-18 12:07 — ajout AgenceDataSeeder (profil dev) -->
+<!-- Modification : Nathan — 2026-12-18 12:10 — CompteDataSeeder coché -->
 # TODO List — ProxiBanqueSI (Backend uniquement)
 
 Répartition des tâches entre **Benjamin** et **Nathan** pour le backend **ProxiBanqueSI** en **Java 21 / Spring Boot / JPA-Hibernate**, selon l'architecture décrite dans [`docs/uml/README.md`](docs/uml/README.md).
@@ -51,7 +52,7 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 
 ### Données de démo (après les entités JPA)
 - [x] **Benjamin** : `AgenceDataSeeder` (profil `dev`) pour l'agence unique, le gérant, les conseillers et les clients.
-- [ ] **Nathan** : `CompteDataSeeder` (profil `dev`) pour les comptes et les cartes des clients déjà seedés.
+- [x] **Nathan** : `CompteDataSeeder` (profil `dev`) pour les comptes et les cartes des clients déjà seedés (un client à -6 000 € pour la démo de l'audit).
 
 ---
 
