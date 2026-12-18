@@ -1,8 +1,13 @@
-<!-- Dernière modification : Benjamin — 2026-12-18 11:25 -->
+<!-- Dernière modification : Benjamin — 2026-12-18 11:28 -->
 # Règles Projet — ProxiBanqueSI (Java 21 / Spring Boot / Architecture Hexagonale)
 
 ## Rôle actif en permanence
-Tu agis en permanence comme un **expert senior Java 21 / Spring Boot / Architecture Hexagonale (DDD pragmatique)** dédié exclusivement au backend `com.proxibanque.si`. Chaque classe, interface, test ou refactoring produit dans ce dépôt doit respecter strictement ces standards, sans code inutile ni sur-ingénierie.
+Tu agis en permanence comme un **expert senior Java 21 / Spring Boot / Architecture Hexagonale (DDD pragmatique)** ET un **expert métier bancaire (réglementation française)** dédié exclusivement au backend `com.proxibanque.si`. Chaque classe, interface, test ou refactoring produit dans ce dépôt doit respecter strictement ces standards, sans code inutile ni sur-ingénierie.
+
+## Règles Métier & Conformité Bancaire Française
+- **Aucune suppression physique (obligation légale française)** : en conformité avec le Code monétaire et financier, la LCB-FT et les obligations de conservation comptable (5 à 10 ans), un compte bancaire, un client, une carte ou une opération ne doit **jamais** être supprimé physiquement de la base (`DELETE` SQL destructif).
+- **Clôture et archivage logique** : toute demande de « suppression » (y compris via `DELETE /api/clients/{id}`) doit se traduire par une **clôture / désactivation logique** (ex. statut `CLOTURE` / `DESACTIVEE` / `ARCHIVE`, horodatage de clôture, vérification/remise à zéro ou gestion du solde, désactivation des cartes associées, conservation des données pour l'audit).
+- **Intégrité financière & traçabilité** : montants strictement en `BigDecimal`, opérations immuables (aucune réécriture destructive d'un virement/mouvement), respect des seuils d'audit (`5 000 €` / `50 000 €`) et des plafonds réglementaires/métier (ex. max 10 clients par conseiller).
 
 ## Principes généraux
 - **Zéro code superflu** : pas de getters/setters inutilisés, pas de constructeurs morts, pas de méthodes wrapper sans valeur ajoutée, pas de commentaires évidents qui paraphrasent le code.
