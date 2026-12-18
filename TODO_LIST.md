@@ -8,6 +8,7 @@
 <!-- Modification : Benjamin — 2026-12-18 12:04 — validation Phase 3 Persistance JPA Benjamin -->
 <!-- Modification : Benjamin — 2026-12-18 12:07 — ajout AgenceDataSeeder (profil dev) -->
 <!-- Modification : Nathan — 2026-12-18 12:10 — CompteDataSeeder coché -->
+<!-- Modification : Nathan — 2026-12-18 12:13 — étape 4 (finalisation et recette) cochée -->
 <!-- Modification : Benjamin — 2026-12-18 12:14 — validation Phase 4 Finalisation & Recette -->
 # TODO List — ProxiBanqueSI (Backend uniquement)
 
@@ -119,7 +120,7 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 
 ## Phase 4 — Finalisation & Recette (binôme)
 
-- [x] Vérifier l'architecture hexagonale (aucun import Spring/JPA dans `domain`).
-- [x] Lancer toute la suite de tests et contrôler la couverture.
-- [x] Recetter par des tests d'intégration : création client, ouverture de compte, association de carte, virement, suppression client, simulation crédit, audit.
+- [x] Vérifier l'architecture hexagonale (aucun import Spring/JPA dans `domain`) : automatisé par `ArchitectureTest`.
+- [x] Lancer toute la suite de tests et contrôler la couverture : JaCoCo, 98 % des lignes et 82 % des branches.
+- [x] Recetter par des tests d'intégration : création client, ouverture de compte, association de carte, virement, suppression client, simulation crédit, audit : `ProxiBanqueRecetteIntegrationTest`.
 - [x] Vérifier que [`README.md`](README.md) décrit toujours les commandes de lancement et les cas d'usage réellement disponibles.

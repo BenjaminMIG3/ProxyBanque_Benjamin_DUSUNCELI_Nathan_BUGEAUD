@@ -1,5 +1,6 @@
 <!-- Modification : Benjamin — 2026-12-18 10:45 — création du README -->
 <!-- Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST) -->
+<!-- Modification : Nathan — 2026-12-18 12:13 — état actuel, lancement sans serveur web, seeders et couverture -->
 <!-- Modification : Benjamin — 2026-12-18 12:14 — mise à jour état actuel du projet (Phase 4) -->
 # ProxiBanqueSI
 
@@ -42,6 +43,9 @@ Le périmètre retenu est **une seule agence**.
 
 Le backend complet (domaine Java pur, services applicatifs, persistance JPA, seeders `dev` et tests unitaires/intégration) est implémenté conformément à [TODO_LIST.md](TODO_LIST.md).
 
+- Aucune suppression physique : clients, comptes et cartes sont clôturés / désactivés (conservation légale).
+- Tests unitaires, `@DataJpaTest`, test d'architecture et recette de bout en bout (`ProxiBanqueRecetteIntegrationTest`).
+
 ## Prérequis
 
 - JDK 21
@@ -54,11 +58,15 @@ Le backend complet (domaine Java pur, services applicatifs, persistance JPA, see
 ./mvnw spring-boot:run
 ```
 
-Tests :
+Pas de serveur web : en profil `dev` (par défaut), l'application crée les données de démo dans H2 en mémoire puis s'arrête. `AgenceDataSeeder` crée l'agence, 2 conseillers et 4 clients, puis `CompteDataSeeder` crée leurs comptes et cartes (dont un client à -6 000 € pour la démo de l'audit).
+
+Tests et couverture :
 
 ```bash
 ./mvnw test
 ```
+
+Rapport de couverture JaCoCo : `target/site/jacoco/index.html`.
 
 ## Cas d'usage
 
