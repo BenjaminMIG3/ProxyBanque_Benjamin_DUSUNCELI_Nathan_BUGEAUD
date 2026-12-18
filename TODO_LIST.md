@@ -10,11 +10,12 @@
 <!-- Modification : Nathan — 2026-12-18 12:10 — CompteDataSeeder coché -->
 <!-- Modification : Nathan — 2026-12-18 12:13 — étape 4 (finalisation et recette) cochée -->
 <!-- Modification : Benjamin — 2026-12-18 12:14 — validation Phase 4 Finalisation & Recette -->
+<!-- Modification : Nathan — 2026-12-18 12:28 — phase 5 ajoutée et cochée (API REST, factorisation, documentation) -->
 # TODO List — ProxiBanqueSI (Backend uniquement)
 
 Répartition des tâches entre **Benjamin** et **Nathan** pour le backend **ProxiBanqueSI** en **Java 21 / Spring Boot / JPA-Hibernate**, selon l'architecture décrite dans [`docs/uml/README.md`](docs/uml/README.md).
 
-> **Périmètre** : Backend d'**une agence unique** (logique métier, persistance JPA, tests — pas d'API REST).
+> **Périmètre** : Backend d'**une agence unique** (logique métier, persistance JPA, API REST, tests).
 > **Hors périmètre** : Frontend, réseau multi-agences, gestion de patrimoine et placements boursiers.
 
 Les deux développeurs avancent sur des **features distinctes**. Un port publié par l'un est consommé par l'autre uniquement via son contrat, sans modifier le code de l'autre feature.
@@ -37,7 +38,7 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 
 | Consommateur | Port | Propriétaire | Usage autorisé |
 | :--- | :--- | :--- | :--- |
-| `ClientService` | `CompteRepositoryPort`, `CarteRepositoryPort` | Nathan | Suppression client : lister les comptes, désactiver les cartes, supprimer les comptes |
+| `ClientService` | `CompteRepositoryPort`, `CarteRepositoryPort` | Nathan | Suppression client : lister les comptes, désactiver les cartes, clôturer les comptes |
 | `AuditService` | `CompteRepositoryPort` | Nathan | Lire les comptes d'un client pour l'audit |
 | `CompteService` | `ClientRepositoryPort` | Benjamin | Vérifier que le client existe avant d'ouvrir un compte |
 
@@ -124,3 +125,16 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 - [x] Lancer toute la suite de tests et contrôler la couverture : JaCoCo, 98 % des lignes et 82 % des branches.
 - [x] Recetter par des tests d'intégration : création client, ouverture de compte, association de carte, virement, suppression client, simulation crédit, audit : `ProxiBanqueRecetteIntegrationTest`.
 - [x] Vérifier que [`README.md`](README.md) décrit toujours les commandes de lancement et les cas d'usage réellement disponibles.
+
+---
+
+## Phase 5 — API REST & documentation (réalisée par Nathan)
+
+- [x] Factoriser la génération des numéros de compte et de carte dans `GenerateurNumero` (code en double dans `ClientService` et `CompteService`).
+- [x] Remettre les dépendances Web MVC, springdoc et console H2, ainsi que les règles REST dans `AGENTS.md` et les skills.
+- [x] `GlobalExceptionHandler` : erreurs en `ProblemDetail` (400 / 404 / 409 / 422 / 500) et détail des champs invalides.
+- [x] `OpenApiConfig` : Swagger UI sur `/swagger-ui.html`.
+- [x] `ClientController` et `AuditController` (use cases de Benjamin) : `POST/GET/PUT/DELETE /api/clients`, `GET /api/audit`.
+- [x] `CompteController`, `VirementController`, `CreditController` : comptes, découvert, cartes, virement, simulation de crédit.
+- [x] DTOs `record` validés par `@Valid`, tests MockMvc des 5 contrôleurs (26 tests, 104 au total).
+- [x] Diagrammes UML mis à jour (contrôleurs, clôture logique), README complété et bilan [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md).

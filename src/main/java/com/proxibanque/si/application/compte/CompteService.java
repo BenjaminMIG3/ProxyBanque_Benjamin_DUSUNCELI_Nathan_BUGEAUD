@@ -2,6 +2,7 @@
 // Modification : Nathan — 2026-12-18 11:30 — comptes clôturés ignorés à l'ouverture, commentaires allégés
 // Modification : Nathan — 2026-12-18 11:35 — estOuvert renommé estActif
 // Modification : Nathan — 2026-12-18 11:50 — vérification du client (existe et actif) via ClientRepositoryPort avant l'ouverture d'un compte
+// Modification : Nathan — 2026-12-18 12:18 — génération des numéros déplacée dans GenerateurNumero
 package com.proxibanque.si.application.compte;
 
 import com.proxibanque.si.application.port.in.AssocierCarteCommand;
@@ -21,7 +22,6 @@ import com.proxibanque.si.domain.compte.CompteNonTrouveException;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Random;
 import java.util.UUID;
 
 public class CompteService implements GererCompteUseCase {
@@ -29,7 +29,6 @@ public class CompteService implements GererCompteUseCase {
     private final CompteRepositoryPort compteRepository;
     private final ClientRepositoryPort clientRepository;
     private final TransactionRunner tx;
-    private final Random random = new Random();
 
     public CompteService(CompteRepositoryPort compteRepository, ClientRepositoryPort clientRepository,
                          TransactionRunner tx) {
@@ -50,7 +49,7 @@ public class CompteService implements GererCompteUseCase {
                 }
             }
 
-            CompteCourant compte = CompteCourant.ouvrir(genererNumeroCompte(), clientId);
+            CompteCourant compte = CompteCourant.ouvrir(GenerateurNumero.numeroCompte(compteRepository), clientId);
             return (CompteCourant) compteRepository.save(compte);
         });
     }
@@ -67,7 +66,7 @@ public class CompteService implements GererCompteUseCase {
                 }
             }
 
-            CompteEpargne compte = CompteEpargne.ouvrir(genererNumeroCompte(), clientId);
+            CompteEpargne compte = CompteEpargne.ouvrir(GenerateurNumero.numeroCompte(compteRepository), clientId);
             return (CompteEpargne) compteRepository.save(compte);
         });
     }
@@ -96,7 +95,7 @@ public class CompteService implements GererCompteUseCase {
         return tx.execute(() -> {
             Compte compte = trouverCompte(numeroCompte);
 
-            CarteBancaire carte = CarteBancaire.emettre(genererNumeroCarte(), command.typeCarte());
+            CarteBancaire carte = CarteBancaire.emettre(GenerateurNumero.numeroCarte(), command.typeCarte());
             compte.associerCarte(carte);
 
             // la carte est sauvegardée avec son compte
@@ -117,26 +116,5 @@ public class CompteService implements GererCompteUseCase {
     private Compte trouverCompte(String numeroCompte) {
         return compteRepository.findByNumero(numeroCompte)
                 .orElseThrow(() -> new CompteNonTrouveException(numeroCompte));
-    }
-
-    // 11 chiffres au hasard, on recommence si le numéro existe déjà
-    private String genererNumeroCompte() {
-        String numero;
-        do {
-            numero = genererChiffres(11);
-        } while (compteRepository.findByNumero(numero).isPresent());
-        return numero;
-    }
-
-    private String genererNumeroCarte() {
-        return genererChiffres(16);
-    }
-
-    private String genererChiffres(int nombre) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < nombre; i++) {
-            sb.append(random.nextInt(10));
-        }
-        return sb.toString();
     }
 }

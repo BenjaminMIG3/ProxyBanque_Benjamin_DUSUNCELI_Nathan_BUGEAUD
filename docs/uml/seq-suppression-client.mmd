@@ -1,23 +1,29 @@
 %% Modification : Benjamin — 2026-12-18 10:45 — création du diagramme
 %% Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST)
+%% Modification : Nathan — 2026-12-18 12:26 — passage par ClientController et clôture logique (plus de suppression physique)
 sequenceDiagram
     actor Conseiller
+    participant Ctrl as ClientController
     participant InPort as GererClientUseCase
     participant Service as ClientService
     participant ComptePort as CompteRepositoryPort
     participant CartePort as CarteRepositoryPort
     participant ClientPort as ClientRepositoryPort
 
-    Conseiller->>InPort: supprimerClient(clientId)
+    Conseiller->>Ctrl: DELETE /api/clients/{id}
+    Ctrl->>InPort: supprimerClient(clientId)
     InPort->>Service: supprimerClient(clientId)
     Service->>ComptePort: findByClientId(clientId)
     ComptePort-->>Service: comptes
-    loop Pour chaque compte
+    loop Pour chaque compte actif
         Service->>CartePort: findByNumeroCompte(numeroCompte)
         CartePort-->>Service: cartes
-        Service->>Service: compte.desactiverCartes()
+        Service->>Service: carte.desactiver()
         Service->>CartePort: saveAll(cartes)
+        Service->>Service: compte.cloturer() (refusé si solde ≠ 0)
+        Service->>ComptePort: save(compte)
     end
-    Service->>ComptePort: deleteAllByClientId(clientId)
-    Service->>ClientPort: deleteById(clientId)
-    Service-->>Conseiller: Client supprimé, comptes supprimés, cartes désactivées
+    Service->>Service: client.cloturer()
+    Service->>ClientPort: save(client)
+    Service-->>Ctrl: ok
+    Ctrl-->>Conseiller: 204 No Content (rien n'est effacé en base)

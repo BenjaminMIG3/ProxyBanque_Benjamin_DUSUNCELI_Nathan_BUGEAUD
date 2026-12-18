@@ -7,6 +7,7 @@ description: >-
 ---
 <!-- Modification : Benjamin — 2026-12-18 11:32 — création du skill -->
 <!-- Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST) -->
+<!-- Modification : Nathan — 2026-12-18 12:21 — retour de l'API REST (décision d'équipe) : règles REST d'origine remises -->
 
 # Expert Java 21 / Spring Boot / Architecture Hexagonale
 
@@ -21,7 +22,7 @@ description: >-
    - Respect strict des frontières de modules entre Benjamin et Nathan.
 4. **Couche `infrastructure`** :
    - Entités `@Entity` distinctes du domaine + mappers explicites + adapters JPA.
-   - Pas d'API REST : aucun contrôleur ni DTO web.
+   - Contrôleurs REST fins avec DTOs `record` et `@Valid`.
 
 ## Validation
 - Vérifier l'absence d'imports Spring/JPA dans `src/main/java/com/proxibanque/si/domain`.

@@ -1,6 +1,7 @@
 <!-- Modification : Benjamin — 2026-12-18 10:45 — création de la documentation UML -->
 <!-- Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST) -->
 <!-- Modification : Benjamin — 2026-12-18 11:53 — ajout règle compte courant par défaut à la création client -->
+<!-- Modification : Nathan — 2026-12-18 12:26 — retour des contrôleurs REST et clôture logique dans les diagrammes -->
 # Documentation UML — ProxiBanqueSI
 
 Diagrammes Mermaid (`.mmd`) de **ProxiBanqueSI** : architecture hexagonale, Java 21 / Spring Boot / JPA-Hibernate, **agence unique**.
@@ -19,9 +20,9 @@ Diagrammes Mermaid (`.mmd`) de **ProxiBanqueSI** : architecture hexagonale, Java
 
 - [use-cases.mmd](use-cases.mmd) : cas d'utilisation (Conseiller, Gérant / Auditeur).
 - [domain-classes.mmd](domain-classes.mmd) : modèle du domaine en Java pur.
-- [hexagonal-ports.mmd](hexagonal-ports.mmd) : ports d'entrée, services, ports de sortie, adaptateurs JPA (pas d'API REST).
+- [hexagonal-ports.mmd](hexagonal-ports.mmd) : contrôleurs REST, ports d'entrée, services, ports de sortie, adaptateurs JPA.
 - [seq-virement.mmd](seq-virement.mmd) : virement compte à compte.
-- [seq-suppression-client.mmd](seq-suppression-client.mmd) : suppression d'un client (désactivation des cartes du compte + suppression des comptes).
+- [seq-suppression-client.mmd](seq-suppression-client.mmd) : suppression d'un client (clôture logique : cartes désactivées, comptes et client clôturés).
 - [seq-audit.mmd](seq-audit.mmd) : audit de l'agence unique (`AuditerAgenceUseCase`).
 
 ## Noms applicatifs
