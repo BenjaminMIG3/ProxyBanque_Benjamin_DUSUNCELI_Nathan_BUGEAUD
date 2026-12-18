@@ -8,6 +8,7 @@
 <!-- Modification : Benjamin — 2026-12-18 12:04 — validation Phase 3 Persistance JPA Benjamin -->
 <!-- Modification : Benjamin — 2026-12-18 12:07 — ajout AgenceDataSeeder (profil dev) -->
 <!-- Modification : Nathan — 2026-12-18 12:10 — CompteDataSeeder coché -->
+<!-- Modification : Benjamin — 2026-12-18 12:14 — validation Phase 4 Finalisation & Recette -->
 # TODO List — ProxiBanqueSI (Backend uniquement)
 
 Répartition des tâches entre **Benjamin** et **Nathan** pour le backend **ProxiBanqueSI** en **Java 21 / Spring Boot / JPA-Hibernate**, selon l'architecture décrite dans [`docs/uml/README.md`](docs/uml/README.md).
@@ -118,7 +119,7 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 
 ## Phase 4 — Finalisation & Recette (binôme)
 
-- [ ] Vérifier l'architecture hexagonale (aucun import Spring/JPA dans `domain`).
-- [ ] Lancer toute la suite de tests et contrôler la couverture.
-- [ ] Recetter par des tests d'intégration : création client, ouverture de compte, association de carte, virement, suppression client, simulation crédit, audit.
-- [ ] Vérifier que [`README.md`](README.md) décrit toujours les commandes de lancement et les cas d'usage réellement disponibles.
+- [x] Vérifier l'architecture hexagonale (aucun import Spring/JPA dans `domain`).
+- [x] Lancer toute la suite de tests et contrôler la couverture.
+- [x] Recetter par des tests d'intégration : création client, ouverture de compte, association de carte, virement, suppression client, simulation crédit, audit.
+- [x] Vérifier que [`README.md`](README.md) décrit toujours les commandes de lancement et les cas d'usage réellement disponibles.

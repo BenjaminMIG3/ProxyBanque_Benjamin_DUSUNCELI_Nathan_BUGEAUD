@@ -1,5 +1,6 @@
 <!-- Modification : Benjamin — 2026-12-18 10:45 — création du README -->
 <!-- Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST) -->
+<!-- Modification : Benjamin — 2026-12-18 12:14 — mise à jour état actuel du projet (Phase 4) -->
 # ProxiBanqueSI
 
 Backend de **ProxiBanqueSI**, système d'information de l'agence ProxiBanque.
@@ -39,7 +40,7 @@ Le périmètre retenu est **une seule agence**.
 
 ## État actuel
 
-Le socle Maven / Spring Boot est en place (Java 21, JUnit 5, packages hexagonaux). L'implémentation métier suit le [TODO_LIST.md](TODO_LIST.md).
+Le backend complet (domaine Java pur, services applicatifs, persistance JPA, seeders `dev` et tests unitaires/intégration) est implémenté conformément à [TODO_LIST.md](TODO_LIST.md).
 
 ## Prérequis
 
