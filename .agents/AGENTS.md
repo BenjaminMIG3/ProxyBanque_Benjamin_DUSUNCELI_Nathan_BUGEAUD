@@ -1,4 +1,6 @@
-<!-- Dernière modification : Benjamin — 2026-12-18 11:28 -->
+<!-- Modification : Benjamin — 2026-12-18 11:28 — création des règles du projet -->
+<!-- Modification : Nathan — 2026-12-18 11:30 — légende historisée (une ligne ajoutée par modification) -->
+<!-- Modification : Nathan — 2026-12-18 11:35 — règle de légende historisée alignée sur AGENTS.md racine -->
 # Règles Projet — ProxiBanqueSI (Java 21 / Spring Boot / Architecture Hexagonale)
 
 ## Rôle actif en permanence
@@ -41,6 +43,11 @@ Tu agis en permanence comme un **expert senior Java 21 / Spring Boot / Architect
 - Noms de tests explicites, assertions précises, zéro setup inutile.
 
 ## Traçabilité des fichiers (légende obligatoire)
-- Tout fichier créé ou modifié doit comporter en **en-tête (légende)** l'auteur (`Benjamin` ou `Nathan`, déterminé via `git config user.name` ou le contexte utilisateur) ainsi que la date et l'heure (`YYYY-MM-DD HH:mm`).
-- Utiliser la syntaxe de commentaire adaptée au format du fichier (ex. `// Dernière modification : Benjamin — 2026-12-18 11:25` au-dessus de `package` en Java, `# ...` en YAML, `<!-- ... -->` en Markdown).
-- Mettre à jour cette légende à chaque modification du fichier (sans historique verbeux).
+- Tout fichier créé ou modifié comporte en **en-tête (légende)** un **historique** : une ligne par modification, avec l'auteur (`Benjamin` ou `Nathan`, déterminé via `git config user.name` ou le contexte utilisateur), la date et l'heure (`YYYY-MM-DD HH:mm`) et ce qui a été fait.
+- À chaque modification, on **ajoute une ligne à la suite** des précédentes : on ne remplace et on ne supprime jamais les lignes existantes.
+- Utiliser la syntaxe de commentaire adaptée au format du fichier, au-dessus de `package` en Java, en tête de fichier ailleurs (`# ...` en YAML, `<!-- ... -->` en Markdown et XML) :
+  ```java
+  // Modification : Benjamin — 2026-12-18 10:45 — création de la classe Client
+  // Modification : Nathan — 2026-12-18 14:10 — ajout de la clôture logique
+  package com.proxibanque.si.domain.client;
+  ```

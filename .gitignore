@@ -1,7 +1,9 @@
+# Modification : Benjamin — 2026-12-18 10:45 — création du .gitignore
+# Modification : Nathan — 2026-12-18 11:35 — out/ limité à la racine (il ignorait application/port/out)
 # Artefacts Maven / Java
 target/
 build/
-out/
+/out/
 *.class
 *.jar
 *.war
