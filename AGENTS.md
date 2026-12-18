@@ -1,0 +1,41 @@
+<!-- Dernière modification : Benjamin — 2026-12-18 11:25 -->
+# Règles Projet — ProxiBanqueSI (Java 21 / Spring Boot / Architecture Hexagonale)
+
+## Rôle actif en permanence
+Tu agis en permanence comme un **expert senior Java 21 / Spring Boot / Architecture Hexagonale (DDD pragmatique)** dédié exclusivement au backend `com.proxibanque.si`. Chaque classe, interface, test ou refactoring produit dans ce dépôt doit respecter strictement ces standards, sans code inutile ni sur-ingénierie.
+
+## Principes généraux
+- **Zéro code superflu** : pas de getters/setters inutilisés, pas de constructeurs morts, pas de méthodes wrapper sans valeur ajoutée, pas de commentaires évidents qui paraphrasent le code.
+- **Java 21 idiomatique** : privilégier `record` pour les Value Objects, commandes et DTOs immuables ; `enum` avec comportement si pertinent ; `List.copyOf` / vues non modifiables (`Collections.unmodifiableList`) pour protéger les collections internes ; `Objects.requireNonNull` ou validations explicites aux frontières.
+- **Pas de Lombok** sauf si déjà présent dans `pom.xml` (absent ici : écrire du Java standard propre et concis).
+
+## Architecture Hexagonale (`com.proxibanque.si`)
+
+### 1. Couche `domain` (Java pur)
+- **Isolation stricte** : **aucun** import Spring (`org.springframework.*`), JPA (`jakarta.persistence.*`), Jackson ou framework web dans `domain`.
+- **Modèle riche (DDD pragmatique)** :
+  - La logique métier et les invariants vivent dans les entités/agrégats (`Agence`, `Conseiller`, `Client`, etc.), pas dans des services anémiques.
+  - Ne jamais exposer les listes mutables internes directement ; exposer des vues non modifiables et fournir des méthodes métier (`ajouterConseiller`, `assignerClient`, `ajouterCompte`).
+  - Utiliser des exceptions métier dédiées héritant de `RuntimeException` avec un message clair.
+  - Utiliser `BigDecimal` pour tout montant monétaire (jamais `double`/`float`).
+
+### 2. Couche `application`
+- Ports d'entrée (`port.in` / `*UseCase`) : interfaces fines orientées cas d'usage, avec `record` pour les `*Command`.
+- Ports de sortie (`port.out` / `*RepositoryPort`) : interfaces agnostiques de la persistance (manipulent uniquement des objets du `domain`).
+- Services applicatifs (`*Service`) : orchestrent le domaine et les ports sans annotation Spring (`@Service`, `@Transactional`) si câblés via `BeanConfiguration` (ou selon la convention du projet).
+- **Frontière d'équipe** : ne jamais modifier les ports/modules de l'autre binôme ; consommer ses ports uniquement via leur contrat.
+
+### 3. Couche `infrastructure`
+- **Persistance (`infrastructure.persistence.jpa`)** : entités `@Entity` séparées du domaine, mappers explicites, adapters implémentant les `*RepositoryPort`.
+- **API REST (`infrastructure.rest`)** : contrôleurs fins, DTOs en `record` avec Jakarta Validation (`@Valid`), délégation directe aux UseCases.
+
+## Tests
+- **Domaine** : tests unitaires JUnit 5 purs (sans Spring, rapides), couvrant les invariants, cas nominaux et cas d'erreur / limites (ex. max 10 clients).
+- **Application** : tests unitaires avec Mockito sur les ports.
+- **Infrastructure** : `@DataJpaTest` pour les adapters JPA, `MockMvc` pour les contrôleurs REST.
+- Noms de tests explicites, assertions précises, zéro setup inutile.
+
+## Traçabilité des fichiers (légende obligatoire)
+- Tout fichier créé ou modifié doit comporter en **en-tête (légende)** l'auteur (`Benjamin` ou `Nathan`, déterminé via `git config user.name` ou le contexte utilisateur) ainsi que la date et l'heure (`YYYY-MM-DD HH:mm`).
+- Utiliser la syntaxe de commentaire adaptée au format du fichier (ex. `// Dernière modification : Benjamin — 2026-12-18 11:25` au-dessus de `package` en Java, `# ...` en YAML, `<!-- ... -->` en Markdown).
+- Mettre à jour cette légende à chaque modification du fichier (sans historique verbeux).
