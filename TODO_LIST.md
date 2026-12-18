@@ -4,6 +4,7 @@
 <!-- Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST) -->
 <!-- Modification : Nathan — 2026-12-18 11:50 — CompteService coché : vérification du client branchée -->
 <!-- Modification : Benjamin — 2026-12-18 11:53 — précision ouverture compte courant par défaut à la création client -->
+<!-- Modification : Nathan — 2026-12-18 12:00 — étape 3 de Nathan cochée (persistance JPA comptes et cartes) -->
 # TODO List — ProxiBanqueSI (Backend uniquement)
 
 Répartition des tâches entre **Benjamin** et **Nathan** pour le backend **ProxiBanqueSI** en **Java 21 / Spring Boot / JPA-Hibernate**, selon l'architecture décrite dans [`docs/uml/README.md`](docs/uml/README.md).
@@ -105,10 +106,10 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 - [ ] Écrire les `@DataJpaTest` de ses adapters.
 
 ### Nathan
-- [ ] Créer `CompteEntity` (héritage `SINGLE_TABLE` ou `JOINED`), `CompteCourantEntity`, `CompteEpargneEntity`, `CarteBancaireEntity` avec relation obligatoire vers un compte.
-- [ ] Créer `SpringDataCompteRepository` et `SpringDataCarteRepository`.
-- [ ] Implémenter les mappers et `JpaCompteAdapter`, `JpaCarteAdapter`.
-- [ ] Écrire les `@DataJpaTest` de ses adapters.
+- [x] Créer `CompteEntity` (héritage `SINGLE_TABLE` ou `JOINED`), `CompteCourantEntity`, `CompteEpargneEntity`, `CarteBancaireEntity` avec relation obligatoire vers un compte.
+- [x] Créer `SpringDataCompteRepository` et `SpringDataCarteRepository`.
+- [x] Implémenter les mappers et `JpaCompteAdapter`, `JpaCarteAdapter`. Plus `SpringTransactionRunner` et `CompteBeanConfiguration` (`CompteService` à déclarer quand `ClientRepositoryPort` aura son adapter).
+- [x] Écrire les `@DataJpaTest` de ses adapters.
 
 ---
 
