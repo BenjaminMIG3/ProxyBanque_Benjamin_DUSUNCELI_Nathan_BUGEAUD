@@ -5,6 +5,8 @@
 <!-- Modification : Nathan — 2026-12-18 11:50 — CompteService coché : vérification du client branchée -->
 <!-- Modification : Benjamin — 2026-12-18 11:53 — précision ouverture compte courant par défaut à la création client -->
 <!-- Modification : Nathan — 2026-12-18 12:00 — étape 3 de Nathan cochée (persistance JPA comptes et cartes) -->
+<!-- Modification : Benjamin — 2026-12-18 12:04 — validation Phase 3 Persistance JPA Benjamin -->
+<!-- Modification : Benjamin — 2026-12-18 12:07 — ajout AgenceDataSeeder (profil dev) -->
 # TODO List — ProxiBanqueSI (Backend uniquement)
 
 Répartition des tâches entre **Benjamin** et **Nathan** pour le backend **ProxiBanqueSI** en **Java 21 / Spring Boot / JPA-Hibernate**, selon l'architecture décrite dans [`docs/uml/README.md`](docs/uml/README.md).
@@ -48,7 +50,7 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 ### Nathan
 
 ### Données de démo (après les entités JPA)
-- [ ] **Benjamin** : `AgenceDataSeeder` (profil `dev`) pour l'agence unique, le gérant, les conseillers et les clients.
+- [x] **Benjamin** : `AgenceDataSeeder` (profil `dev`) pour l'agence unique, le gérant, les conseillers et les clients.
 - [ ] **Nathan** : `CompteDataSeeder` (profil `dev`) pour les comptes et les cartes des clients déjà seedés.
 
 ---
@@ -100,10 +102,10 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 ## Phase 3 — Persistance JPA
 
 ### Benjamin
-- [ ] Créer `AgenceEntity`, `GerantEntity`, `ConseillerEntity`, `ClientEntity`.
-- [ ] Créer `SpringDataAgenceRepository`, `SpringDataConseillerRepository`, `SpringDataClientRepository`.
-- [ ] Implémenter les mappers et `JpaAgenceAdapter`, `JpaClientAdapter`.
-- [ ] Écrire les `@DataJpaTest` de ses adapters.
+- [x] Créer `AgenceEntity`, `GerantEntity`, `ConseillerEntity`, `ClientEntity`.
+- [x] Créer `SpringDataAgenceRepository`, `SpringDataConseillerRepository`, `SpringDataClientRepository`.
+- [x] Implémenter les mappers et `JpaAgenceAdapter`, `JpaClientAdapter` (+ déclaration des beans dans `BeanConfiguration`).
+- [x] Écrire les `@DataJpaTest` de ses adapters.
 
 ### Nathan
 - [x] Créer `CompteEntity` (héritage `SINGLE_TABLE` ou `JOINED`), `CompteCourantEntity`, `CompteEpargneEntity`, `CarteBancaireEntity` avec relation obligatoire vers un compte.
