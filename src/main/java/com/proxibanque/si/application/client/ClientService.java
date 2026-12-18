@@ -1,4 +1,5 @@
 // Modification : Benjamin — 2026-12-18 11:40 — création du service applicatif ClientService (avec clôture logique)
+// Modification : Benjamin — 2026-12-18 11:53 — ouverture automatique d'un compte courant par défaut à la création du client
 package com.proxibanque.si.application.client;
 
 import com.proxibanque.si.application.port.in.CreerClientCommand;
@@ -17,8 +18,10 @@ import com.proxibanque.si.domain.carte.StatutCarte;
 import com.proxibanque.si.domain.client.Client;
 import com.proxibanque.si.domain.client.ClientNonTrouveException;
 import com.proxibanque.si.domain.compte.Compte;
+import com.proxibanque.si.domain.compte.CompteCourant;
 
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 
 public class ClientService implements GererClientUseCase {
@@ -28,6 +31,7 @@ public class ClientService implements GererClientUseCase {
     private final CompteRepositoryPort compteRepository;
     private final CarteRepositoryPort carteRepository;
     private final TransactionRunner tx;
+    private final Random random = new Random();
 
     public ClientService(AgenceRepositoryPort agenceRepository,
                          ClientRepositoryPort clientRepository,
@@ -61,6 +65,11 @@ public class ClientService implements GererClientUseCase {
 
             Client sauvegarde = clientRepository.save(client);
             agenceRepository.save(agence);
+
+            CompteCourant compteCourant = CompteCourant.ouvrir(genererNumeroCompte(), sauvegarde.getId());
+            compteRepository.save(compteCourant);
+            sauvegarde.ajouterCompte(compteCourant);
+
             return sauvegarde;
         });
     }
@@ -115,5 +124,17 @@ public class ClientService implements GererClientUseCase {
     private Client trouverClient(UUID clientId) {
         return clientRepository.findById(clientId)
                 .orElseThrow(() -> new ClientNonTrouveException(clientId));
+    }
+
+    private String genererNumeroCompte() {
+        String numero;
+        do {
+            StringBuilder sb = new StringBuilder(11);
+            for (int i = 0; i < 11; i++) {
+                sb.append(random.nextInt(10));
+            }
+            numero = sb.toString();
+        } while (compteRepository.findByNumero(numero).isPresent());
+        return numero;
     }
 }

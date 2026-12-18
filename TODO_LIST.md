@@ -2,6 +2,7 @@
 <!-- Modification : Nathan — 2026-12-18 11:42 — étapes 0, 1 et 2 de Nathan cochées, tâches REST abandonnées -->
 <!-- Modification : Benjamin — 2026-12-18 11:42 — validation Phase 1 et Phase 2 Benjamin -->
 <!-- Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST) -->
+<!-- Modification : Benjamin — 2026-12-18 11:53 — précision ouverture compte courant par défaut à la création client -->
 # TODO List — ProxiBanqueSI (Backend uniquement)
 
 Répartition des tâches entre **Benjamin** et **Nathan** pour le backend **ProxiBanqueSI** en **Java 21 / Spring Boot / JPA-Hibernate**, selon l'architecture décrite dans [`docs/uml/README.md`](docs/uml/README.md).
@@ -78,7 +79,7 @@ Les deux développeurs avancent sur des **features distinctes**. Un port publié
 - [x] Définir `GererClientUseCase` (`CreerClientCommand`, `ModifierClientCommand`) et `AuditerAgenceUseCase`.
 - [x] Définir et publier `AgenceRepositoryPort` (`findAgence()`, `save`) et `ClientRepositoryPort` (`save`, `findById`, `findAll` — clôture logique sans `deleteById`).
 - [x] Implémenter `ClientService` :
-  - Création d'un client avec contrôle de capacité du conseiller (max 10) via `AgenceRepositoryPort`.
+  - Création d'un client avec contrôle de capacité du conseiller (max 10) via `AgenceRepositoryPort` et ouverture d'un compte courant par défaut (compte épargne à la demande).
   - Consultation et modification.
   - Suppression (clôture logique) : lister les comptes (`CompteRepositoryPort.findByClientId`), désactiver les cartes (`CarteRepositoryPort`), clôturer les comptes puis le client.
 - [x] Implémenter `AuditService` : charger l'agence unique, parcourir ses clients et leurs comptes, signaler un découvert au-delà de **5 000 €** ou **50 000 €**.

@@ -1,5 +1,6 @@
 <!-- Modification : Benjamin — 2026-12-18 10:45 — création de la documentation UML -->
 <!-- Modification : Nathan — 2026-12-18 11:46 — suppression de tout ce qui concerne REST (pas d'API REST) -->
+<!-- Modification : Benjamin — 2026-12-18 11:53 — ajout règle compte courant par défaut à la création client -->
 # Documentation UML — ProxiBanqueSI
 
 Diagrammes Mermaid (`.mmd`) de **ProxiBanqueSI** : architecture hexagonale, Java 21 / Spring Boot / JPA-Hibernate, **agence unique**.
@@ -8,6 +9,7 @@ Diagrammes Mermaid (`.mmd`) de **ProxiBanqueSI** : architecture hexagonale, Java
 
 - Une seule `Agence` (id 5 caractères alphanumériques, `dateCreation`, un `Gerant`, des `Conseiller`).
 - Un `Client` : `nom`, `prenom`, `adresse`, `codePostal`, `ville`, `telephone`.
+- À la création d'un `Client`, un `CompteCourant` est ouvert par défaut (découvert `1 000 €`) ; le `CompteEpargne` est ouvert à la demande.
 - Un client peut avoir au plus un `CompteCourant` et un `CompteEpargne`.
 - Une `CarteBancaire` est toujours rattachée à un `Compte`.
 - Audit : compte débiteur de plus de 5 000 € ou de plus de 50 000 €.

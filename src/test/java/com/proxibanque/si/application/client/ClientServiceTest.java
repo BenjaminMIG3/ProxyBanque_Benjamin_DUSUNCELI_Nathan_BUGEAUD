@@ -1,4 +1,5 @@
 // Modification : Benjamin — 2026-12-18 11:40 — création des tests unitaires de ClientService
+// Modification : Benjamin — 2026-12-18 11:53 — vérification de l'ouverture du compte courant par défaut
 package com.proxibanque.si.application.client;
 
 import com.proxibanque.si.application.FakeTransactionRunner;
@@ -71,6 +72,8 @@ class ClientServiceTest {
         when(agenceRepository.findAgence()).thenReturn(Optional.of(agence));
         when(clientRepository.save(any(Client.class))).thenAnswer(inv -> inv.getArgument(0));
         when(agenceRepository.save(any(Agence.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(compteRepository.findByNumero(any())).thenReturn(Optional.empty());
+        when(compteRepository.save(any(CompteCourant.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CreerClientCommand command = new CreerClientCommand(
                 conseiller.getId(), "Durand", "Alice", "10 rue Paix", "75002", "Paris", "0611223344"
@@ -79,9 +82,12 @@ class ClientServiceTest {
         Client cree = service.creerClient(command);
 
         assertThat(cree.getNom()).isEqualTo("Durand");
+        assertThat(cree.getComptes()).hasSize(1);
+        assertThat(cree.getComptes().getFirst()).isInstanceOf(CompteCourant.class);
         assertThat(conseiller.getClients()).containsExactly(cree);
         verify(clientRepository).save(cree);
         verify(agenceRepository).save(agence);
+        verify(compteRepository).save(any(CompteCourant.class));
     }
 
     @Test
