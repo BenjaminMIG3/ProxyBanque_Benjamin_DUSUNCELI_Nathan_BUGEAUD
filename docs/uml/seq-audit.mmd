@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor Gerant
+    participant Adapter as AuditController
+    participant InPort as AuditerAgenceUseCase
+    participant Service as AuditService
+    participant AgencePort as AgenceRepositoryPort
+    participant ClientPort as ClientRepositoryPort
+    participant ComptePort as CompteRepositoryPort
+
+    Gerant->>Adapter: GET /api/audit
+    Adapter->>InPort: auditerAgence()
+    InPort->>Service: auditerAgence()
+    Service->>AgencePort: findAgence()
+    AgencePort-->>Service: agence unique
+    Service->>ClientPort: findAll()
+    ClientPort-->>Service: clients
+    loop Pour chaque client
+        Service->>ComptePort: findByClientId(clientId)
+        ComptePort-->>Service: comptes
+        Note over Service: Seuil = 5 000 € ou 50 000 €
+        alt Compte avec solde < -seuil
+            Service->>Service: Ajouter AnomalieAudit au RapportAudit
+        end
+    end
+    Service-->>Gerant: RapportAudit (conforme / liste des anomalies)

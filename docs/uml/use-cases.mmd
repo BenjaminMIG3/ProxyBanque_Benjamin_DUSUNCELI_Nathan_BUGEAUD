@@ -1,0 +1,17 @@
+flowchart LR
+    Conseiller(["Conseiller Clientèle"])
+    Gerant(["Gérant / Auditeur"])
+
+    subgraph ProxiBanqueSI ["ProxiBanqueSI"]
+        UC1["GererClientUseCase"]
+        UC2["GererCompteUseCase"]
+        UC3["EffectuerVirementUseCase"]
+        UC4["SimulerCreditUseCase (Conso 19% / Immo 4%)"]
+        UC5["AuditerAgenceUseCase"]
+    end
+
+    Conseiller --> UC1
+    Conseiller --> UC2
+    Conseiller --> UC3
+    Conseiller --> UC4
+    Gerant --> UC5

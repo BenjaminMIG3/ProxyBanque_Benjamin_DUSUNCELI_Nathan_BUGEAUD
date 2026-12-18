@@ -1,0 +1,127 @@
+classDiagram
+    namespace DrivingAdapters {
+        class ClientController {
+            +creerClient()
+            +consulterClient()
+            +modifierClient()
+            +supprimerClient()
+        }
+        class AuditController {
+            +auditerAgence()
+        }
+        class CompteController {
+            +ouvrirCompteCourant()
+            +ouvrirCompteEpargne()
+            +listerComptes()
+            +modifierDecouvert()
+            +associerCarte()
+        }
+        class VirementController {
+            +effectuerVirement()
+        }
+        class CreditController {
+            +simulerCredit()
+        }
+    }
+
+    namespace Application {
+        class GererClientUseCase {
+            <<interface>>
+            +creerClient(CreerClientCommand) Client
+            +modifierClient(UUID clientId, ModifierClientCommand) Client
+            +consulterClient(UUID clientId) Client
+            +supprimerClient(UUID clientId) void
+        }
+        class AuditerAgenceUseCase {
+            <<interface>>
+            +auditerAgence() RapportAudit
+        }
+        class GererCompteUseCase {
+            <<interface>>
+            +ouvrirCompteCourant(UUID clientId) CompteCourant
+            +ouvrirCompteEpargne(UUID clientId) CompteEpargne
+            +listerComptes(UUID clientId) List~Compte~
+            +modifierDecouvert(String numeroCompte, BigDecimal decouvert) void
+            +associerCarte(String numeroCompte, AssocierCarteCommand) CarteBancaire
+        }
+        class EffectuerVirementUseCase {
+            <<interface>>
+            +effectuerVirement(VirementCommand) void
+        }
+        class SimulerCreditUseCase {
+            <<interface>>
+            +simulerCredit(SimulationCreditCommand) SimulationCredit
+        }
+
+        class ClientService
+        class AuditService
+        class CompteService
+        class VirementService
+        class CreditService
+
+        class AgenceRepositoryPort {
+            <<interface>>
+            +findAgence() Agence
+            +save(Agence) Agence
+        }
+        class ClientRepositoryPort {
+            <<interface>>
+            +save(Client) Client
+            +findById(UUID) Optional~Client~
+            +findAll() List~Client~
+            +deleteById(UUID) void
+        }
+        class CompteRepositoryPort {
+            <<interface>>
+            +save(Compte) Compte
+            +findByNumero(String) Optional~Compte~
+            +findByClientId(UUID) List~Compte~
+            +deleteAllByClientId(UUID) void
+        }
+        class CarteRepositoryPort {
+            <<interface>>
+            +save(CarteBancaire) CarteBancaire
+            +saveAll(List~CarteBancaire~) void
+            +findByNumeroCompte(String) List~CarteBancaire~
+            +findByClientId(UUID) List~CarteBancaire~
+        }
+    }
+
+    namespace DrivenAdapters {
+        class JpaAgenceAdapter
+        class JpaClientAdapter
+        class JpaCompteAdapter
+        class JpaCarteAdapter
+    }
+
+    ClientController --> GererClientUseCase
+    AuditController --> AuditerAgenceUseCase
+    CompteController --> GererCompteUseCase
+    VirementController --> EffectuerVirementUseCase
+    CreditController --> SimulerCreditUseCase
+
+    GererClientUseCase <|.. ClientService
+    AuditerAgenceUseCase <|.. AuditService
+    GererCompteUseCase <|.. CompteService
+    EffectuerVirementUseCase <|.. VirementService
+    SimulerCreditUseCase <|.. CreditService
+
+    ClientService --> AgenceRepositoryPort
+    ClientService --> ClientRepositoryPort
+    ClientService --> CompteRepositoryPort
+    ClientService --> CarteRepositoryPort
+
+    AuditService --> AgenceRepositoryPort
+    AuditService --> ClientRepositoryPort
+    AuditService --> CompteRepositoryPort
+
+    CompteService --> ClientRepositoryPort
+    CompteService --> CompteRepositoryPort
+    CompteService --> CarteRepositoryPort
+
+    VirementService --> CompteRepositoryPort
+
+    AgenceRepositoryPort <|.. JpaAgenceAdapter
+    ClientRepositoryPort <|.. JpaClientAdapter
+    CompteRepositoryPort <|.. JpaCompteAdapter
+    CarteRepositoryPort <|.. JpaCarteAdapter

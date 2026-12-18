@@ -1,0 +1,115 @@
+classDiagram
+    class Agence {
+        -String id
+        -LocalDate dateCreation
+        +ajouterConseiller(Conseiller)
+    }
+
+    class Gerant {
+        -UUID id
+        -String nom
+        -String prenom
+    }
+
+    class Conseiller {
+        -UUID id
+        -String nom
+        -String prenom
+        +peutAjouterClient() boolean
+        +assignerClient(Client)
+    }
+
+    class Client {
+        -UUID id
+        -String nom
+        -String prenom
+        -String adresse
+        -String codePostal
+        -String ville
+        -String telephone
+        +ajouterCompte(Compte)
+    }
+
+    class Compte {
+        <<abstract>>
+        -String numeroCompte
+        -BigDecimal solde
+        -LocalDate dateOuverture
+        +crediter(BigDecimal montant)
+        +debiter(BigDecimal montant)*
+        +desactiverCartes()
+    }
+
+    class CompteCourant {
+        -BigDecimal autorisationDecouvert
+        +debiter(BigDecimal montant)
+        +modifierDecouvert(BigDecimal nouveauDecouvert)
+    }
+
+    class CompteEpargne {
+        -BigDecimal tauxRemuneration
+        +debiter(BigDecimal montant)
+    }
+
+    class TypeCarte {
+        <<enumeration>>
+        VISA_ELECTRON
+        VISA_PREMIER
+    }
+
+    class StatutCarte {
+        <<enumeration>>
+        ACTIVE
+        DESACTIVEE
+    }
+
+    class CarteBancaire {
+        -String numeroCarte
+        -TypeCarte typeCarte
+        -StatutCarte statut
+        +desactiver()
+    }
+
+    class TypeCredit {
+        <<enumeration>>
+        CONSOMMATION
+        IMMOBILIER
+        +getTauxAnnuelFixe() BigDecimal
+    }
+
+    class SimulationCredit {
+        -TypeCredit typeCredit
+        -BigDecimal montant
+        -int dureeMois
+        -BigDecimal tauxAnnuelFixe
+        -BigDecimal mensualite
+        -BigDecimal coutTotal
+    }
+
+    class RapportAudit {
+        -boolean conforme
+        +ajouterAnomalie(AnomalieAudit)
+    }
+
+    class AnomalieAudit {
+        -String numeroCompte
+        -BigDecimal solde
+        -BigDecimal seuil
+    }
+
+    Agence "1" --> "1" Gerant : dirigée par
+    Agence "1" *-- "0..*" Conseiller : emploie
+    Conseiller "1" --> "0..10" Client : gère
+    Client "1" *-- "0..1" CompteCourant : possède
+    Client "1" *-- "0..1" CompteEpargne : possède
+    Compte <|-- CompteCourant
+    Compte <|-- CompteEpargne
+    Compte "1" *-- "0..*" CarteBancaire : associe
+    CarteBancaire --> TypeCarte
+    CarteBancaire --> StatutCarte
+    SimulationCredit --> TypeCredit
+    RapportAudit "1" *-- "0..*" AnomalieAudit : contient
+
+    note for TypeCredit "CONSOMMATION = 19%\nIMMOBILIER = 4%"
+    note for Compte "CarteBancaire toujours rattachée à un Compte"
+    note for RapportAudit "Seuils : 5 000 € / 50 000 €"

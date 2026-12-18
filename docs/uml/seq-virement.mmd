@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor Conseiller
+    participant Adapter as VirementController
+    participant InPort as EffectuerVirementUseCase
+    participant Service as VirementService
+    participant OutPort as CompteRepositoryPort
+    participant Src as Compte (Source)
+    participant Dst as Compte (Destination)
+
+    Conseiller->>Adapter: POST /api/virements
+    Adapter->>InPort: effectuerVirement(VirementCommand)
+    InPort->>Service: effectuerVirement(command)
+    Service->>OutPort: findByNumero(numSrc)
+    OutPort-->>Service: compteSource
+    Service->>OutPort: findByNumero(numDst)
+    OutPort-->>Service: compteDestination
+
+    Service->>Src: debiter(montant)
+    alt Solde insuffisant (dépasse découvert autorisé)
+        Src-->>Service: throw SoldeInsuffisantException
+        Service-->>Conseiller: Erreur métier (rollback)
+    else Solde suffisant
+        Service->>Dst: crediter(montant)
+        Service->>OutPort: save(compteSource)
+        Service->>OutPort: save(compteDestination)
+        Service-->>Conseiller: Virement effectué
+    end

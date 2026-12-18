@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor Conseiller
+    participant Adapter as ClientController
+    participant InPort as GererClientUseCase
+    participant Service as ClientService
+    participant ComptePort as CompteRepositoryPort
+    participant CartePort as CarteRepositoryPort
+    participant ClientPort as ClientRepositoryPort
+
+    Conseiller->>Adapter: DELETE /api/clients/{id}
+    Adapter->>InPort: supprimerClient(clientId)
+    InPort->>Service: supprimerClient(clientId)
+    Service->>ComptePort: findByClientId(clientId)
+    ComptePort-->>Service: comptes
+    loop Pour chaque compte
+        Service->>CartePort: findByNumeroCompte(numeroCompte)
+        CartePort-->>Service: cartes
+        Service->>Service: compte.desactiverCartes()
+        Service->>CartePort: saveAll(cartes)
+    end
+    Service->>ComptePort: deleteAllByClientId(clientId)
+    Service->>ClientPort: deleteById(clientId)
+    Service-->>Conseiller: Client supprimé, comptes supprimés, cartes désactivées
